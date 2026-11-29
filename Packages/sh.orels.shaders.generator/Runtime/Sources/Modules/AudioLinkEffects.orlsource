@@ -20,6 +20,7 @@
     UI_BandThemeColorNote("> 1: Theme 0, 2: Theme 1, 3: Theme 2, 4: Theme 3 %ShowIf(_BandUseThemeColors)", Int) = 0
 
     _BandHistoryRange("History Range %ShowIf(AL_EFFECT_BAND_SELECTION)", Float) = 128
+    [IntRange]_BandHistoryRangeOffset("History Offset %ShowIf(AL_EFFECT_BAND_SELECTION)", Range(-127, 127)) = 0
     [Enum(X, 0, Y, 1, Negative X, 2, Negative Y, 3)]_BandScrollAxis("Scroll Axis %ShowIf(AL_EFFECT_BAND_SELECTION)", Int) = 1
 
     // UV BASED
@@ -90,6 +91,7 @@
     int _BandUseThemeColors;
     int _BandALThemeColor;
     half _BandHistoryRange;
+    half _BandHistoryRangeOffset;
 
     half _UVHistoryRange;
     int _UVFlipXY;
@@ -172,7 +174,7 @@
             _BandScrollAxis == 2 ? 1.0 - uv.x :
             1.0 - uv.y;
 
-        float scaledUv = (uvSource * _BandHistoryRange) % 128.0;
+        float scaledUv = ((_BandHistoryRangeOffset < 0 ? (1.0 - uvSource) : uvSource) * _BandHistoryRange + abs(_BandHistoryRangeOffset)) % 128.0;
         half4 bandData = AudioLinkLerp(float2(scaledUv, clamp(_BandFrequency - 1, 0, 3)));
         if (_BandUseThemeColors)
         {
