@@ -258,19 +258,42 @@
     void PBRFragmentSetup(MeshData d)
     {
         // Populate UVs for easier access
+        #if !defined(NEED_FLOAT4_UV)
+        GLOBAL_uvArray[0] = d.uv0.xy;
+        GLOBAL_uvArray[1] = d.uv1.xy;
+        GLOBAL_uvArray[2] = d.uv2.xy;
+        GLOBAL_uvArray[3] = d.uv3.xy;
+        #else
         GLOBAL_uvArray[0] = d.uv0;
         GLOBAL_uvArray[1] = d.uv1;
         GLOBAL_uvArray[2] = d.uv2;
         GLOBAL_uvArray[3] = d.uv3;
+        #endif
+        GLOBAL_uvArray[4] = 0;
+        GLOBAL_uvArray[5] = 0;
+        GLOBAL_uvArray[6] = 0;
+        GLOBAL_uvArray[7] = 0;
 
-        #if defined(NEED_UV4)
-            GLOBAL_uvArray[4] = d.uv4;
-        #elif defined(NEED_UV5)
-            GLOBAL_uvArray[5] = d.uv5;
-        #elif defined(NEED_UV6)
-            GLOBAL_uvArray[6] = d.uv6;
-        #elif defined(NEED_UV7)
-            GLOBAL_uvArray[7] = d.uv7;
+        #if !defined(NEED_FLOAT4_UV)
+            #if defined(NEED_UV4)
+                GLOBAL_uvArray[4] = d.uv4.xy;
+            #elif defined(NEED_UV5)
+                GLOBAL_uvArray[5] = d.uv5.xy;
+            #elif defined(NEED_UV6)
+                GLOBAL_uvArray[6] = d.uv6.xy;
+            #elif defined(NEED_UV7)
+                GLOBAL_uvArray[7] = d.uv7.xy;
+            #endif
+        #else
+            #if defined(NEED_UV4)
+                GLOBAL_uvArray[4] = d.uv4;
+            #elif defined(NEED_UV5)
+                GLOBAL_uvArray[5] = d.uv5;
+            #elif defined(NEED_UV6)
+                GLOBAL_uvArray[6] = d.uv6;
+            #elif defined(NEED_UV7)
+                GLOBAL_uvArray[7] = d.uv7;
+            #endif
         #endif
     }
 }
