@@ -350,15 +350,16 @@
     SAMPLER(sampler_LMLayerBaseBumpMap);
 }
 
-%PassFunctions()
+%Fragment("LayeredMaterialFragment", -1000)
 {
     float2 GetLMUVs(MeshData d, int channel) {
         float2 uv = 0;
-        #if defined(GLOBAL_UVS_PRESENT)
-        {
-            uv = GLOBAL_uvArray[clamp(channel, 0, 3)].xy;
-        }
-        #else
+        // this currently breaks on some GPUs, so i'm going to turn it off
+        // #if defined(GLOBAL_UVS_PRESENT)
+        // {
+        //     uv = GLOBAL_uvArray[clamp(channel, 0, 3)].xy;
+        // }
+        // #else
         {
             switch (channel)
             {
@@ -368,7 +369,7 @@
                 case 3: uv = d.uv3.xy; break;
             }
         }
-        #endif
+        //#endif
 
         return uv;
     }
@@ -399,11 +400,7 @@
     layer##x##Data.triplanarTiling = _LMLayer##x##TriplanarTiling; \
     layer##x##Data.triplanarBlend = _LMLayer##x##TriplanarBlend; \
     layer##x##Data.triplanarPower = _LMLayer##x##TriplanarPower;
-}
 
-
-%Fragment("LayeredMaterialFragment")
-{
     struct ORL_TriplanarUV
     {
         float2 xyUV;
@@ -501,7 +498,7 @@
             case 1: // Red
             case 2: // Green
             case 3: // Blue
-                mask = layerMask[layer.maskChannel - 1];
+                mask = layerMask[clamp(layer.maskChannel - 1, 0, 3)];
                 break;
             case 4: // White
                 mask = all(layerMask.rgb > 0.99999);
@@ -576,15 +573,15 @@
             normal = UnpackNormalScale(normalTex, layer.bumpScale * mask);
         }
 
-        half metal = masks[layer.metalChannel];
+        half metal = masks[clamp(layer.metalChannel, 0, 3)];
 
-        half smooth = masks[layer.smoothChannel];
+        half smooth = masks[clamp(layer.smoothChannel, 0, 3)];
         if (layer.roughnessMode)
         {
             smooth = 1 - smooth;
         }
 
-        half occlusion = masks[layer.aoChannel];
+        half occlusion = masks[clamp(layer.aoChannel,0, 3)];
         metal = remap(metal, 0, 1, layer.metallicRemap.x, layer.metallicRemap.y);
         smooth = remap(smooth, 0, 1, layer.smoothnessRemap.x, layer.smoothnessRemap.y);
         occlusion = lerp(1, occlusion, layer.ao);
@@ -722,7 +719,7 @@
 
         #if defined(DEBUG_LAYER_1_MASK)
         {
-            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetMask(layerMask, _LMMaskTexUV));
+            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetLMUVs(d, _LMMaskTexUV));
             LayerData layer1Data = (LayerData)0;
             layer1Data.maskChannel = _LMLayer1ColorMask;
             layer1Data.maskRemap = _LMLayer1MaskRemap;
@@ -740,7 +737,7 @@
 
         #if defined(DEBUG_LAYER_2_MASK)
         {
-            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetMask(layerMask, _LMMaskTexUV));
+            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetLMUVs(d, _LMMaskTexUV));
             LayerData layer2Data = (LayerData)0;
             layer2Data.maskChannel = _LMLayer2ColorMask;
             layer2Data.maskRemap = _LMLayer2MaskRemap;
@@ -758,7 +755,7 @@
 
         #if defined(DEBUG_LAYER_3_MASK)
         {
-            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetMask(layerMask, _LMMaskTexUV));
+            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetLMUVs(d, _LMMaskTexUV));
             LayerData layer3Data = (LayerData)0;
             layer3Data.maskChannel = _LMLayer3ColorMask;
             layer3Data.maskRemap = _LMLayer3MaskRemap;
@@ -776,7 +773,7 @@
 
         #if defined(DEBUG_LAYER_4_MASK)
         {
-            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetMask(layerMask, _LMMaskTexUV));
+            half4 layerMask = _LMMaskingType == 0 ? d.vertexColor : SAMPLE_TEXTURE2D(_LMMaskTex, sampler_LMMaskTex, GetLMUVs(d, _LMMaskTexUV));
             LayerData layer4Data = (LayerData)0;
             layer4Data.maskChannel = _LMLayer4ColorMask;
             layer4Data.maskRemap = _LMLayer4MaskRemap;
@@ -802,7 +799,7 @@
                 layerMask = saturate(layerMask * 2.0 + maskBreakupModifier - 1.0);
             }
 
-            half3 mask = _LMMaskDebuggingChannel == 0 ? layerMask.rgb : _LMMaskDebuggingChannel == 1 ? all(layerMask.rgb < 0.00001) : _LMMaskDebuggingChannel == 5 ? all(layerMask.rgb > 0.99999) : _LMMaskDebuggingChannel == 6 ? layerMask.aaa : layerMask[_LMMaskDebuggingChannel - 2].rrr;
+            half3 mask = _LMMaskDebuggingChannel == 0 ? layerMask.rgb : _LMMaskDebuggingChannel == 1 ? all(layerMask.rgb < 0.00001) : _LMMaskDebuggingChannel == 5 ? all(layerMask.rgb > 0.99999) : _LMMaskDebuggingChannel == 6 ? layerMask.aaa : layerMask[clamp(_LMMaskDebuggingChannel - 2, 0, 3)].rrr;
             FinalColor.rgb = mask;
         }
         #endif
