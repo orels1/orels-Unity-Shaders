@@ -3,7 +3,7 @@
     UI_AudioLink("# AudioLink", Int) = 0
     [KeywordEnum(None, Single Channel, Packed Map, UV Based)]AL_MODE("Audio Link Mode", Int) = 0
     [ToggleUI]_MuteALEffects("Mute AudioLink Effects", Int) = 0
-    [NoScaleOffset]_ALMap("Audio Link Map > %ShowIf(!AL_MODE_NONE)", 2D) = "white" {}
+    _ALMap("Audio Link Map %ShowIf(!AL_MODE_NONE)", 2D) = "white" {}
     [Enum(RGB,0,R,1,G,2,B,3,A,4)]_ALMapChannel("Mask Channel %ShowIf(!AL_MODE_NONE && !AL_MODE_PACKED_MAP)", Int) = 0
     [Enum(UV1, 0, UV2, 1, UV3, 2, UV4, 3)]_ALMapUVSet("Mask UV Set %ShowIf(!AL_MODE_NONE)", Int) = 0
     [Enum(R,0,G,1,B,2,A,3)]_ALMapPackedChannelBass("Bass %ShowIf(AL_MODE_PACKED_MAP) %CombineWith(_ALMapPackedChannelMid, _ALMapPackedChannelHigh)", Int) = 0
@@ -55,6 +55,7 @@
     int _MuteALEffects;
     int _ALBand;
     int _ALMapChannel;
+    float4 _ALMap_ST;
     half4 _ALEmissionColor;
 
     int _ALEmissionDotMask;
@@ -123,6 +124,7 @@
                 case 2: alUV = d.uv2; break;
                 case 3: alUV = d.uv3; break;
             }
+            alUV = alUV * _ALMap_ST.xy + _ALMap_ST.zw;
 
             float2 alEffectUv = alUV;
 
@@ -206,7 +208,7 @@
             half NoV = saturate(dot(d.worldNormal, d.worldSpaceViewDir));
             NoV = lerp(NoV, 1 - NoV, _ALEmissionDotMaskInvert);
             NoV = saturate(pow(NoV, _ALEmissionDotMaskSmoothing));
-            o.Emission += lerp(em, em * NoV, _ALEmissionDotMask);
+            o.Emission += lerp(em, em * NoV, _ALEmissionDotMask) * _ALEmissionColor.a;
         }
 
         #endif
