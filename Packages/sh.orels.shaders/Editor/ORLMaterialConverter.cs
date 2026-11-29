@@ -19,7 +19,7 @@ public class ORLMaterialConverter : EditorWindow
 
     private List<ORLMaterialConverterPreset> _presets = new();
 
-    private List<ORLMaterialConverterPreset> FindConverterPresets()
+    private static List<ORLMaterialConverterPreset> FindConverterPresets()
     {
         return AssetDatabase.FindAssets("t:ORLMaterialConverterPreset").Select(p => AssetDatabase.LoadAssetAtPath<ORLMaterialConverterPreset>(AssetDatabase.GUIDToAssetPath(p))).ToList();
     }
@@ -185,11 +185,88 @@ public class ORLMaterialConverter : EditorWindow
             }
 
             var newMat = _preset.Convert(_sourceMaterial);
-            var newMatPath = AssetDatabase.GetAssetPath(newMat);
+            var newMatPath = AssetDatabase.GetAssetPath(_sourceMaterial);
             newMatPath = newMatPath.Replace(".mat", "-converted.mat");
             AssetDatabase.CreateAsset(newMat, newMatPath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
+    }
+    
+    private static void ConvertSelectedMaterial(bool inPlace)
+    {
+        var presets = FindConverterPresets();
+        var group = Undo.GetCurrentGroup();
+        var selectedObjects = Selection.assetGUIDs;
+        foreach (var obj in selectedObjects)
+        {
+
+            var material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(obj));
+            Undo.RecordObject(material, "Convert Material");
+            foreach (var preset in presets)
+            {
+                if (preset.sourceShader == material.shader || preset.sourceAlternatives.Contains(material.shader))
+                {
+                    var newMat = preset.Convert(material, inPlace);
+                    if (!inPlace)
+                    {
+                        var newMatPath = AssetDatabase.GetAssetPath(material);
+                        newMatPath = newMatPath.Replace(".mat", "-converted.mat");
+                        AssetDatabase.CreateAsset(newMat, newMatPath);
+                        AssetDatabase.SaveAssets();
+                        AssetDatabase.Refresh();
+                    }
+                }
+            }
+        }
+        Undo.CollapseUndoOperations(group);
+    }
+
+    [MenuItem("Assets/orels1/Convert to ORL Shaders In-Place")]
+    public static void ConvertSelectedMaterialInPlace()
+    {
+        ConvertSelectedMaterial(true);
+    }
+    
+    [MenuItem("Assets/orels1/Convert to ORL Shaders as Copy")]
+    public static void ConvertSelectedMaterialAsCopy()
+    {
+        ConvertSelectedMaterial(false);
+    }
+
+    [MenuItem("Assets/orels1/Convert to ORL Shaders In-Place", true)]
+    [MenuItem("Assets/orels1/Convert to ORL Shaders as Copy", true)]
+    public static bool ConvertSelectedMaterialValidator()
+    {
+        var selectedObjects = Selection.assetGUIDs;
+        var materials = new List<Material>();
+        foreach (var obj in selectedObjects)
+        {
+            var assetType = AssetDatabase.GetMainAssetTypeFromGUID(new GUID(obj));
+            // only materials are allowed
+            if (assetType != typeof(Material)) return false;
+            materials.Add(AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(obj)));
+        }
+
+        if (materials.Count == 0) return false;
+        
+        var presets = FindConverterPresets();
+        if (presets.Count == 0) return false;
+        
+        foreach (var mat in materials)
+        {
+            var canConvert = false;
+            foreach (var preset in presets)
+            {
+                if (preset.sourceShader == mat.shader || preset.sourceAlternatives.Contains(mat.shader))
+                {
+                    canConvert = true;
+                    break;
+                }
+            }    
+            if  (!canConvert) return false;
+        }
+
+        return true;
     }
 }
