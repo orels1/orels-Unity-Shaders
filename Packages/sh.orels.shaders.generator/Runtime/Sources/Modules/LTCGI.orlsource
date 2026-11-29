@@ -7,7 +7,7 @@
 {
     [ToggleUI]UI_LTCGIHeader ("# LTCGI", Int) = 1
     UI_LTCGIDocs("[This module has documentation](https://shaders.orels.sh/docs/orl-standard/ltcgi)", Int) = 0
-    [Toggle(INTEGRATE_LTCGI)]_IntegrateLTCGI("Integrate LTCGI", Int) = 0
+    [Toggle(INTEGRATE_LTCGI)]_INTEGRATELTCGI("Integrate LTCGI", Int) = 0
     UI_LTCGIDownload("[Make sure to download LTCGI before enabling this option](https://github.com/PiMaker/ltcgi/releases)", Int) = 0
     [ToggleUI]_LTCGIEnableOnMobile("Enable on Mobile", Int) = 0
     UI_LTCGIEnableOnMobileNote("?> LTCGI is pretty heavy for mobile devices, please test your content when enabling this option", Int) = 0
