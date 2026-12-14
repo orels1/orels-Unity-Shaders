@@ -33,6 +33,7 @@ Afterwards - add ORL Shaders package to your project
 
 ORL Shaders are lovingly built by me (orels1) whenever I have time.
 So outside of integration code that I don't really control: VRCLV, VRSL, AudioLink, etc, all the bugs you find are my fault. Please let me know if you catch some!
+
 This is a passion project. And I hope it empowers you to build something awesome ❤️
 
 ## More instructions
