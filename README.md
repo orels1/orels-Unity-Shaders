@@ -4,7 +4,7 @@
 
 <p align="center">
   <sub>Built with ❤︎ by
-  <a href="https://twitter.com/orels1_">orels1</a> and
+  <a href="https://bsky.app/profile/orels1.bsky.social">orels1</a>'s hands and
   <a href="https://github.com/orels1/orels-Unity-Shaders/graphs/contributors">
     contributors
   </a>
@@ -29,6 +29,11 @@ https://orels1.github.io/orels-Unity-Shaders/index.json
 
 Afterwards - add ORL Shaders package to your project
 
+## Built by a human
+
+ORL Shaders are lovingly built by me (orels1) whenever I have time.
+So outside of integration code that I don't really control: VRCLV, VRSL, AudioLink, etc, all the bugs you find are my fault. Please let me know if you catch some!
+This is a passion project. And I hope it empowers you to build something awesome ❤️
 
 ## More instructions
 
